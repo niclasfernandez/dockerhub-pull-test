@@ -1,0 +1,30 @@
+name: Docker Hub pull test
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pull:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Show Docker login state of the runner
+        run: docker info | grep -iE 'username|registry' || true
+
+      - name: Pull BuildKit image from Docker Hub (the step failing for us)
+        continue-on-error: true
+        run: docker pull moby/buildkit:buildx-stable-1
+
+      - name: Pull node base image from Docker Hub (our Dockerfile FROM)
+        continue-on-error: true
+        run: docker pull node:24.24.0-alpine
+
+      - name: Pull the same node image from ECR Public (the workaround)
+        continue-on-error: true
+        run: docker pull public.ecr.aws/docker/library/node:24.24.0-alpine
+
+      - name: Same buildx setup our shared action uses
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
